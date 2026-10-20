@@ -62,7 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
         remoteStation: 'MMCT',
         trainSourceStation: 'MMCT');
     lokshaktiReturnConfig = TrainConfig(
-        trainNo: '22927',
+        trainNo: '19017',
         boardingStation: 'ADH',
         jDate: currentDate,
         cls: 'SL',
@@ -187,7 +187,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 }
                 if (!seatFoundAtFirst3Stops) {
                   indexToBeRemoved.add(mainIndex);
-                  break;
                 }
                 // data might be null, empty string or whitespace
                 if (searchResultModel!.vbd![mainIndex].berthCode == null ||
