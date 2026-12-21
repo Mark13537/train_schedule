@@ -1,38 +1,42 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'Helpers/flavou_config.dart';
-import 'UIScreens/splash_screen.dart';
+import 'app.dart';
+import 'core/helpers/flavour_config.dart';
+import 'core/helpers/network_helper.dart';
+import 'data/repositories/train_repository.dart';
+import 'features/home/bloc/home_bloc.dart';
+import 'features/settings/cubit/settings_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
-  FlavorConfig(
-      flavor: Flavor.dev,
-      appVersion: '1.0.0',
-      color: Colors.cyan,
-      versionCode: 1);
-  runApp(const MyApp());
-}
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
+  await Future.wait([
+    Firebase.initializeApp(),
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
-    ]);
+    ]),
+  ]);
 
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Lokshakti and Flying',
-      theme: ThemeData(
-        primarySwatch: Colors.cyan,
-      ),
-      home: const SplashScreen(),
-    );
-  }
+  FlavorConfig(
+    flavor: Flavor.dev,
+    appVersion: '1.0.0',
+    color: Colors.cyan,
+    versionCode: 1,
+  );
+
+  final prefs = await SharedPreferences.getInstance();
+  final repository = TrainRepository(
+    dio: getDio(),
+    baseUrl: FlavorConfig.instance.url(),
+  );
+
+  runApp(App(
+    repository: repository,
+    homeBloc: HomeBloc(repository, prefs),
+    settingsCubit: SettingsCubit(prefs),
+  ));
 }
